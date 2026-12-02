@@ -1,0 +1,94 @@
+# my-ai.yaml
+# 用途：只收「非大陆原生 AI」三大生态的域名，供 Mihomo / Clash Verge Rev 的
+#       rule-provider 使用（behavior: classical）。
+#
+# 覆盖范围：
+#   1) Codex / OpenAI
+#   2) agy / Google Antigravity / Gemini / Cloud Code Assist / AI Studio
+#   3) Claude / Anthropic
+#
+# 刻意不收录（避免误伤）：
+#   - 普通 Google 搜索 / Gmail / YouTube（走各自的 🔍 Google、▶️ YouTube 分组）
+#   - GitHub 普通代码仓库（走 🐙 GitHub）
+#   - 中国大陆的模型中转站 / .cn 域名（走 🇨🇳 国内 或 DIRECT）
+#
+# 维护约定：
+#   - 只写「匹配条件」，不写策略；策略在 config 的 rules 里指定（🔮 AI）。
+#   - 每行一个条件，保持字母序分块，方便 diff。
+#
+# 注意：PROCESS-NAME 不能放进 rule-provider（进程规则只支持写在主 rules 里），
+#       进程兜底模板见本文件最末尾的注释。
+
+payload:
+  # ============================================================
+  # 1. OpenAI / Codex
+  # ============================================================
+  - DOMAIN-SUFFIX,openai.com            # api / auth / platform / cdn 全部覆盖
+  - DOMAIN-SUFFIX,chatgpt.com           # Codex 与网页端主域（含 /backend-api）
+  - DOMAIN-SUFFIX,chat.com
+  - DOMAIN-SUFFIX,sora.com
+  - DOMAIN-SUFFIX,oaistatic.com         # 前端静态资源
+  - DOMAIN-SUFFIX,oaiusercontent.com    # 上传/下载文件
+  - DOMAIN-SUFFIX,oaistatsig.com
+  - DOMAIN-SUFFIX,openaimerge.com
+  - DOMAIN-SUFFIX,openai.azure.com      # Azure OpenAI 终结点
+  # 以下两项是 OpenAI 登录链路用的第三方身份服务（与其它 SaaS 共用，可按需删除）
+  - DOMAIN-SUFFIX,auth0.com
+  - DOMAIN-SUFFIX,workos.com
+  - DOMAIN-SUFFIX,workoscdn.com
+
+  # ============================================================
+  # 2. agy / Google Antigravity / Gemini / Cloud Code Assist / AI Studio
+  # ============================================================
+  - DOMAIN-SUFFIX,antigravity.google
+  - DOMAIN-SUFFIX,antigravity-unleash.goog
+  - DOMAIN-SUFFIX,gemini.google.com
+  - DOMAIN-SUFFIX,notebooklm.google.com
+  - DOMAIN-SUFFIX,deepmind.google
+  - DOMAIN-SUFFIX,deepmind.com
+  - DOMAIN-SUFFIX,ai.google.dev
+  - DOMAIN-SUFFIX,ai.studio
+  - DOMAIN-SUFFIX,aistudio.google.com
+  - DOMAIN-SUFFIX,makersuite.google.com
+  # Cloud Code Assist / Antigravity / Gemini API
+  - DOMAIN-SUFFIX,cloudcode-pa.googleapis.com
+  - DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com
+  - DOMAIN-SUFFIX,daily-cloudcode-pa.sandbox.googleapis.com
+  - DOMAIN-SUFFIX,cloudaicompanion.googleapis.com
+  - DOMAIN-SUFFIX,aisandbox-pa.googleapis.com
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com
+  - DOMAIN-SUFFIX,aiplatform.googleapis.com
+  - DOMAIN-KEYWORD,aiplatform.googleapis.com
+  - DOMAIN,www.googleapis.com
+  - DOMAIN,oauth2.googleapis.com
+  - DOMAIN,accounts.google.com          # 登录鉴权（与其它 Google 服务共用，可按需删除）
+  # 静态资源 / CDN（与 Google 搜索共用，若发现搜索图片走错分组可删除这两行）
+  - DOMAIN-SUFFIX,gstatic.com
+  - DOMAIN-SUFFIX,googleusercontent.com
+
+  # ============================================================
+  # 3. Claude / Anthropic
+  # ============================================================
+  - DOMAIN-SUFFIX,anthropic.com         # api / console / statsig / docs 全部覆盖
+  - DOMAIN-SUFFIX,claude.ai             # 网页端及其 cdn
+  - DOMAIN-SUFFIX,claude.com
+  - DOMAIN-SUFFIX,claudeusercontent.com # Claude Artifacts / 附件静态域
+
+  # ============================================================
+  # 4. 原配置里散落的海外 AI 域名
+  # ============================================================
+  - DOMAIN,trae-api-sg.mchost.guru      # Trae 海外版 API（新加坡）
+
+# ============================================================
+# PROCESS-NAME 兜底模板（仅作参考，默认全部注释）
+# ------------------------------------------------------------
+# 进程规则不能写进 rule-provider，需要复制到主配置的 rules: 里。
+# 只列「专用 AI 客户端」的进程名；绝对不要放 node.exe / python.exe / chrome.exe
+# 这类通用进程，否则会把所有 Node/Python/浏览器流量一起拽进 🔮 AI。
+#
+#   # - PROCESS-NAME,codex.exe,🔮 AI
+#   # - PROCESS-NAME,agy.exe,🔮 AI
+#   # - PROCESS-NAME,Antigravity.exe,🔮 AI
+#   # - PROCESS-NAME,claude.exe,🔮 AI
+#   # - PROCESS-NAME,grok.exe,🔮 AI
+# ============================================================
