@@ -117,23 +117,24 @@ function main(config) {
   var museRoute = japanNodes.length ? '日本自动' : 'REJECT';
   suffixes(['muse.ai','metaaivm.com','meta.com','meta.ai','facebook.com','facebook.net','fbcdn.net','fbsbx.com'], museRoute);
   rules = rules.concat([
-  "IN-NAME,t3-codex," + foreign,
-  "IN-NAME,t3-antigravity," + foreign,
+  'RULE-SET,my-ai,' + myAi,
+  "IN-NAME,t3-codex," + myAi,
+  "IN-NAME,t3-antigravity," + myAi,
   "IN-NAME,t3-claude-magpie," + myAi,
   "IN-NAME,t3-grok-magpie," + myAi,
-  "PROCESS-NAME,codex.exe," + foreign,
-  "PROCESS-NAME,ChatGPT.exe," + foreign,
-  "DOMAIN-SUFFIX,openai.com," + foreign,
-  "DOMAIN-SUFFIX,chatgpt.com," + foreign,
-  "DOMAIN-SUFFIX,chat.com," + foreign,
-  "DOMAIN-SUFFIX,sora.com," + foreign,
-  "DOMAIN-SUFFIX,oaistatic.com," + foreign,
-  "DOMAIN-SUFFIX,oaiusercontent.com," + foreign,
-  "DOMAIN-SUFFIX,oaistatsig.com," + foreign,
-  "DOMAIN-SUFFIX,openaimerge.com," + foreign,
-  "DOMAIN-SUFFIX,openai.azure.com," + foreign,
-  "DOMAIN-SUFFIX,chatgpt.livekit.cloud," + foreign,
-  "PROCESS-NAME,agy.exe," + foreign,
+  "PROCESS-NAME,codex.exe," + myAi,
+  "PROCESS-NAME,ChatGPT.exe," + myAi,
+  "DOMAIN-SUFFIX,openai.com," + myAi,
+  "DOMAIN-SUFFIX,chatgpt.com," + myAi,
+  "DOMAIN-SUFFIX,chat.com," + myAi,
+  "DOMAIN-SUFFIX,sora.com," + myAi,
+  "DOMAIN-SUFFIX,oaistatic.com," + myAi,
+  "DOMAIN-SUFFIX,oaiusercontent.com," + myAi,
+  "DOMAIN-SUFFIX,oaistatsig.com," + myAi,
+  "DOMAIN-SUFFIX,openaimerge.com," + myAi,
+  "DOMAIN-SUFFIX,openai.azure.com," + myAi,
+  "DOMAIN-SUFFIX,chatgpt.livekit.cloud," + myAi,
+  "PROCESS-NAME,agy.exe," + myAi,
   "PROCESS-NAME,claude.exe," + myAi,
   "PROCESS-NAME,grok.exe," + myAi
 ]);
@@ -145,7 +146,6 @@ function main(config) {
   suffixes(["store.steampowered.com", "checkout.steampowered.com", "help.steampowered.com", "api.steampowered.com", "steamcommunity.com", "store.steamstatic.com", "store.fastly.steamstatic.com", "store.akamai.steamstatic.com", "shared.steamstatic.com", "shared.fastly.steamstatic.com", "shared.akamai.steamstatic.com", "avatars.steamstatic.com", "avatars.fastly.steamstatic.com", "avatars.akamai.steamstatic.com", "community.steamstatic.com", "community.fastly.steamstatic.com", "community.akamai.steamstatic.com", "video.steamstatic.com", "video.fastly.steamstatic.com", "video.akamai.steamstatic.com"], '🎮Steam页面');
   // Keep Google login, Gemini APIs and shared resources on the same country policy.
   rules.push('DOMAIN,youtubei.googleapis.com,🎬Youtube');
-  rules.push('RULE-SET,my-ai,' + myAi);
   suffixes(['google.com','googleapis.com','gstatic.com','googleusercontent.com','google.dev','ai.studio','gemini.google','notebooklm.google','notebook.google','deepmind.google','antigravity.google','antigravity-unleash.goog'], myAi);
   suffixes(['openai.com','chatgpt.com','oaistatic.com','oaiusercontent.com','oaistatsig.com','openaimerge.com','auth0.com','workos.com','workoscdn.com'], myAi);
   suffixes(['anthropic.com','claude.ai','claude.com'], myAi);
@@ -162,7 +162,7 @@ function main(config) {
   // Reject immediately after that rule, before any later domestic GEOIP/DIRECT rule.
   var guarded = [];
   rules.forEach(function(rule) {
-    if (rule === 'IN-NAME,t3-antigravity,' + foreign) {
+    if (rule === 'IN-NAME,t3-antigravity,' + myAi) {
       guarded.push('AND,((IN-NAME,t3-antigravity),(NETWORK,udp)),REJECT', rule);
       return;
     }
