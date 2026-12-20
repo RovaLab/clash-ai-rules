@@ -8,7 +8,7 @@ function main(config) {
   var foreign = '海外自动切换';
   var auto = '⚡海外自动';
   var usa = /🇺🇸|美国|美國|United States|Los Angeles|San Jose|Seattle|New York|(?:^|[^a-z])US(?:A)?(?:[^a-z]|$)/i;
-  var eligible = names.filter(function(n){return n.indexOf('⚠') < 0;});
+  var eligible = names.filter(function(n){return n.indexOf('⚠') < 0 && n.indexOf('⏱') < 0;});
   var groups = [];
   var regions = [];
   function region(name, pattern) {
@@ -34,12 +34,9 @@ function main(config) {
     }
     regions.push(name);
   }
-  var japanNodes = [
-    "[4][6]Tokyo🇯🇵Lychee",
-    "[4][6]Tokyo🇯🇵Orange",
-    "[4][6][U]Tokyo🇯🇵Soybean🗺️",
-    "[4][6][U]Tokyo🇯🇵Shrine🗺️"
-].filter(function(n){ return eligible.indexOf(n) >= 0; });
+  var japanAll = eligible.filter(function(n){return /Tokyo|TOKYO/i.test(n);});
+  var japanNodes = japanAll.filter(function(n){return /Shrine|SHRINE/i.test(n);})
+      .concat(japanAll.filter(function(n){return !/Shrine|SHRINE/i.test(n);}));
   if (japanNodes.length) {
     groups.push({name:'日本自动', type:'fallback', proxies:japanNodes, hidden:false,
       url:'https://www.gstatic.com/generate_204', 'expected-status':204,
