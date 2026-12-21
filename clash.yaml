@@ -1,0 +1,32 @@
+# Clash remote config - Rova
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+profile:
+  store-selected: true
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  nameserver: [114.114.114.114, 223.5.5.5]
+proxy-providers:
+  airport:
+    type: http
+    url: "__SUB_URL__"
+    interval: 86400
+    path: ./providers/airport.yaml
+    health-check: {enable: true, interval: 600, url: "https://www.gstatic.com/generate_204"}
+proxy-groups:
+  - {name: 日本自动, type: fallback, use: [airport], filter: "(?i)tokyo|japan|日本", url: "https://www.gstatic.com/generate_204", interval: 300}
+  - {name: "🔮 AI", type: select, proxies: [日本自动], use: [airport]}
+  - {name: 国外流量, type: select, proxies: [日本自动, DIRECT], use: [airport]}
+rule-providers:
+  muse-japan: {type: http, behavior: classical, url: "https://raw.githubusercontent.com/RovaLab/clash-ai-rules/main/muse-japan.yaml", path: ./rules/muse-japan.yaml, interval: 86400}
+  my-ai: {type: http, behavior: classical, url: "https://raw.githubusercontent.com/RovaLab/clash-ai-rules/main/my-ai.yaml", path: ./rules/my-ai.yaml, interval: 86400}
+rules:
+  - RULE-SET,muse-japan,日本自动
+  - RULE-SET,my-ai,🔮 AI
+  - GEOIP,CN,DIRECT
+  - MATCH,国外流量
