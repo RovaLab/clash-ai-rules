@@ -26,6 +26,18 @@ rule-providers:
   muse-japan: {type: http, behavior: classical, url: "https://raw.githubusercontent.com/RovaLab/clash-ai-rules/main/muse-japan.yaml", path: ./rules/muse-japan.yaml, interval: 86400}
   my-ai: {type: http, behavior: classical, url: "https://raw.githubusercontent.com/RovaLab/clash-ai-rules/main/my-ai.yaml", path: ./rules/my-ai.yaml, interval: 86400}
 rules:
+  # WeChat direct (2026-12-26: sticker/media upload fell through GEOIP CN to MATCH and failed under TUN)
+  - PROCESS-NAME,WeChat,DIRECT
+  - PROCESS-NAME,WeChat.exe,DIRECT
+  - PROCESS-NAME,Weixin.exe,DIRECT
+  - PROCESS-NAME,WeChatAppEx,DIRECT
+  - PROCESS-NAME,WeChatAppEx.exe,DIRECT
+  - DOMAIN-SUFFIX,weixin.qq.com,DIRECT
+  - DOMAIN-SUFFIX,wx.qq.com,DIRECT
+  - DOMAIN-SUFFIX,qpic.cn,DIRECT
+  - DOMAIN-SUFFIX,qlogo.cn,DIRECT
+  - DOMAIN-SUFFIX,servicewechat.com,DIRECT
+  - DOMAIN-SUFFIX,wechat.com,DIRECT
   - RULE-SET,muse-japan,日本自动
   - RULE-SET,my-ai,🔮 AI
   - GEOIP,CN,DIRECT
