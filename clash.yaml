@@ -44,7 +44,6 @@ proxy-providers:
 proxy-groups:
   # Lychee (65) and Shrine (58) excluded 2026-12-27: dirty exits vs Orange/Cabbage Alibaba exit (91)
   - {name: 日本自动, type: fallback, use: [airport], filter: "(?i)tokyo|japan|日本", exclude-filter: "⚠|🧳|⏰|🍵|🗺|(?i:Lychee|Shrine)", url: "https://www.gstatic.com/generate_204", interval: 180, lazy: false, max-failed-times: 5}
-  - {name: "🔮 AI", type: select, proxies: [日本自动], use: [airport]}
   - {name: 国外流量, type: select, proxies: [日本自动, DIRECT], use: [airport]}
 rule-providers:
   muse-japan: {type: http, behavior: classical, url: "https://raw.githubusercontent.com/RovaLab/clash-ai-rules/main/muse-japan.yaml", path: ./rules/muse-japan.yaml, interval: 86400}
@@ -63,7 +62,7 @@ rules:
   - DOMAIN-SUFFIX,servicewechat.com,DIRECT
   - DOMAIN-SUFFIX,wechat.com,DIRECT
   - RULE-SET,muse-japan,日本自动
-  - RULE-SET,my-ai,🔮 AI
+  - RULE-SET,my-ai,日本自动
   # WebRTC/STUN anti-leak (2026-12-27): STUN discovery must not fall into
   # GEOIP CN DIRECT, or browsers learn the real home IP. WeChat process
   # rules above stay DIRECT, so desktop WeChat calls are unaffected.
