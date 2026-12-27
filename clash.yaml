@@ -42,8 +42,8 @@ proxy-providers:
     path: ./providers/airport.yaml
     health-check: {enable: true, interval: 600, url: "https://www.gstatic.com/generate_204"}
 proxy-groups:
-  # Lychee excluded 2026-12-27: dirty MoeDove exit (trust 65) vs Orange/Cabbage Alibaba exit (91); fallback priority kept landing on it after network switches
-  - {name: 日本自动, type: fallback, use: [airport], filter: "(?i)tokyo|japan|日本", exclude-filter: "⚠|🧳|⏰|🍵|🗺|(?i:Lychee)", url: "https://www.gstatic.com/generate_204", interval: 180, lazy: false, max-failed-times: 5}
+  # Lychee (65) and Shrine (58) excluded 2026-12-27: dirty exits vs Orange/Cabbage Alibaba exit (91)
+  - {name: 日本自动, type: fallback, use: [airport], filter: "(?i)tokyo|japan|日本", exclude-filter: "⚠|🧳|⏰|🍵|🗺|(?i:Lychee|Shrine)", url: "https://www.gstatic.com/generate_204", interval: 180, lazy: false, max-failed-times: 5}
   - {name: "🔮 AI", type: select, proxies: [日本自动], use: [airport]}
   - {name: 国外流量, type: select, proxies: [日本自动, DIRECT], use: [airport]}
 rule-providers:
