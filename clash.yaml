@@ -64,8 +64,8 @@ rules:
   - DOMAIN-SUFFIX,qlogo.cn,DIRECT
   - DOMAIN-SUFFIX,servicewechat.com,DIRECT
   - DOMAIN-SUFFIX,wechat.com,DIRECT
-  - RULE-SET,muse-japan,日本自动
-  - RULE-SET,my-ai,日本自动
+  - RULE-SET,muse-japan,日本干净
+  - RULE-SET,my-ai,日本干净
   # WebRTC/STUN anti-leak (2026-12-27): STUN discovery must not fall into
   # GEOIP CN DIRECT, or browsers learn the real home IP. WeChat process
   # rules above stay DIRECT, so desktop WeChat calls are unaffected.
