@@ -8,9 +8,32 @@ profile:
   store-selected: true
 dns:
   enable: true
+  ipv6: false
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
-  nameserver: [114.114.114.114, 223.5.5.5]
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+  # Anti-leak (2026-12-27): default/foreign queries go to overseas DoH
+  # through the proxy group, so domestic resolvers never see them.
+  # CN/private, direct-exit and node-domain resolution stay on domestic
+  # DoH (encrypted, direct) for CDN locality and to avoid chicken-and-egg.
+  default-nameserver:
+    - tls://223.5.5.5
+    - tls://223.6.6.6
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  nameserver-policy:
+    "geosite:cn,private":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+  nameserver:
+    - "https://cloudflare-dns.com/dns-query#国外流量"
+    - "https://dns.google/dns-query#国外流量"
 proxy-providers:
   airport:
     type: http
