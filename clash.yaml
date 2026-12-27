@@ -63,5 +63,11 @@ rules:
   - DOMAIN-SUFFIX,wechat.com,DIRECT
   - RULE-SET,muse-japan,日本自动
   - RULE-SET,my-ai,🔮 AI
+  # WebRTC/STUN anti-leak (2026-12-27): STUN discovery must not fall into
+  # GEOIP CN DIRECT, or browsers learn the real home IP. WeChat process
+  # rules above stay DIRECT, so desktop WeChat calls are unaffected.
+  - DST-PORT,3478-3479,国外流量
+  - DST-PORT,5349-5350,国外流量
+  - DST-PORT,19302-19309,国外流量
   - GEOIP,CN,DIRECT
   - MATCH,国外流量
