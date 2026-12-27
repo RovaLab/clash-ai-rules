@@ -43,8 +43,8 @@ proxy-providers:
     health-check: {enable: true, interval: 600, url: "https://www.gstatic.com/generate_204"}
 proxy-groups:
   # Lychee (65) and Shrine (58) excluded 2026-12-27: dirty exits vs Orange/Cabbage Alibaba exit (91)
-  - {name: 日本干净, type: fallback, use: [airport], filter: "(?i)tokyo|japan|日本", exclude-filter: "⚠|🧳|⏰|🍵|🗺|(?i:Lychee|Shrine)", url: "https://www.gstatic.com/generate_204", interval: 60, lazy: false, max-failed-times: 2}
-  - {name: 日本备胎, type: fallback, use: [airport], filter: "(?i)lychee|shrine", exclude-filter: "⚠|🧳|⏰|🍵|🗺", url: "https://www.gstatic.com/generate_204", interval: 60, lazy: false, max-failed-times: 2}
+  - {name: 日本干净, type: fallback, use: [airport], filter: "(?i)tokyo|japan|日本", exclude-filter: "⚠|🧳|⏰|🍵|🗺|(?i:Lychee|Shrine|Furze|Camellia|Wisteria)", url: "https://www.gstatic.com/generate_204", interval: 60, lazy: false, max-failed-times: 2}
+  - {name: 日本备胎, type: fallback, use: [airport], filter: "(?i)lychee|shrine|furze|camellia", url: "https://www.gstatic.com/generate_204", interval: 60, lazy: false, max-failed-times: 2}
   - {name: 日本自动, type: fallback, proxies: [日本干净, 日本备胎], url: "https://www.gstatic.com/generate_204", interval: 60, lazy: false, max-failed-times: 2}
   - {name: 国外流量, type: select, proxies: [日本自动, DIRECT], use: [airport]}
 rule-providers:
