@@ -1,4 +1,3 @@
-# Clash remote config - Rova
 mixed-port: 7897
 allow-lan: false
 mode: rule
@@ -12,68 +11,214 @@ dns:
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter:
-    - "*.lan"
-    - "*.local"
-  # Anti-leak (2026-12-27): default/foreign queries go to overseas DoH
-  # through the proxy group, so domestic resolvers never see them.
-  # CN/private, direct-exit and node-domain resolution stay on domestic
-  # DoH (encrypted, direct) for CDN locality and to avoid chicken-and-egg.
+  - '*.lan'
+  - '*.local'
   default-nameserver:
-    - tls://223.5.5.5
-    - tls://223.6.6.6
+  - tls://223.5.5.5
+  - tls://223.6.6.6
   proxy-server-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+  - https://dns.alidns.com/dns-query
+  - https://doh.pub/dns-query
   direct-nameserver:
+  - https://dns.alidns.com/dns-query
+  - https://doh.pub/dns-query
+  nameserver-policy:
+    geosite:cn,private:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
-  nameserver-policy:
-    "geosite:cn,private":
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
   nameserver:
-    - "https://cloudflare-dns.com/dns-query#国外流量"
-    - "https://dns.google/dns-query#国外流量"
+  - https://cloudflare-dns.com/dns-query#国外流量
+  - https://dns.google/dns-query#国外流量
 proxy-providers:
   airport:
     type: http
-    url: "__SUB_URL__"
+    url: __SUB_URL__
     interval: 3600
-    proxy: 国外流量
+    proxy: 规则更新
     path: ./providers/airport.yaml
-    health-check: {enable: true, interval: 600, url: "https://www.gstatic.com/generate_204"}
+    health-check:
+      enable: true
+      interval: 600
+      url: https://www.gstatic.com/generate_204
 proxy-groups:
-  # Keep the preferred Japan pool first. Only Japan-labelled backups may take over.
-  - {name: 日本干净, type: fallback, use: [airport], filter: "(?i)tokyo|japan|日本", exclude-filter: "⚠|🧳|⏰|🍵|🗺|(?i:Lychee|Shrine|Furze|Camellia|Wisteria)", url: "https://www.gstatic.com/generate_204", interval: 30, lazy: false, max-failed-times: 2}
-  - {name: 日本备胎一, type: fallback, hidden: true, use: [airport], filter: "(?i)(tokyo|japan|日本).*(camellia)|(camellia).*(tokyo|japan|日本)", url: "https://www.gstatic.com/generate_204", interval: 60, lazy: false, max-failed-times: 2}
-  - {name: 日本备胎二, type: fallback, hidden: true, use: [airport], filter: "(?i)(tokyo|japan|日本).*(lychee|furze|shrine)|(lychee|furze|shrine).*(tokyo|japan|日本)", url: "https://www.gstatic.com/generate_204", interval: 60, lazy: false, max-failed-times: 2}
-  - {name: 日本自动, type: fallback, proxies: [日本干净, 日本备胎一, 日本备胎二], url: "https://www.gstatic.com/generate_204", interval: 30, lazy: false, max-failed-times: 2}
-  - {name: 国外流量, type: select, proxies: [日本自动, DIRECT], use: [airport]}
-  # Fetch rules before the main Japan health check has settled on a new install.
-  - {name: 规则更新, type: fallback, hidden: true, use: [airport], filter: "(?i)carambola|camellia|cabbage", url: "https://www.gstatic.com/generate_204", interval: 300, lazy: true}
+- name: 国外流量
+  type: select
+  proxies:
+  - 智能优先
+  - DIRECT
+  use:
+  - airport
+- name: 日本优选
+  type: url-test
+  url: https://www.gstatic.com/generate_204
+  interval: 30
+  lazy: false
+  expected-status: 204
+  max-failed-times: 2
+  hidden: true
+  tolerance: 250
+  use:
+  - airport
+  filter: ^(\[4\]Tokyo🇯🇵Cabbage|\[4\]\[6\]Tokyo🇯🇵Orange)$
+  empty-fallback: REJECT
+- name: 日本次选
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 30
+  lazy: false
+  expected-status: 204
+  max-failed-times: 2
+  hidden: true
+  use:
+  - airport
+  filter: ^(\[4\]\[6\]Tokyo🇯🇵Lychee|\[4\]\[6\]\[U\]Tokyo🇯🇵Shrine🗺️)$
+  empty-fallback: REJECT
+- name: 美国优选
+  type: url-test
+  url: https://www.gstatic.com/generate_204
+  interval: 30
+  lazy: false
+  expected-status: 204
+  max-failed-times: 2
+  hidden: true
+  tolerance: 250
+  use:
+  - airport
+  filter: ^(\[4\]Los Angeles🇺🇸Tamarind🏠🗺️|\[6\]Los Angeles🇺🇸Redwood🏠🍵|\[4\]Los Angeles🇺🇸Tangelo🏠🍵|\[4\]Los Angeles🇺🇸Rabbit🏠🍵)$
+  empty-fallback: REJECT
+- name: 美国次选
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 30
+  lazy: false
+  expected-status: 204
+  max-failed-times: 2
+  hidden: true
+  use:
+  - airport
+  filter: ^(\[4\]\[6\]Los Angeles🇺🇸Desert)$
+  empty-fallback: REJECT
+- name: 其他优选
+  type: url-test
+  url: https://www.gstatic.com/generate_204
+  interval: 30
+  lazy: false
+  expected-status: 204
+  max-failed-times: 2
+  hidden: true
+  tolerance: 250
+  use:
+  - airport
+  filter: ^(\[4\]\[U\]Seoul🇰🇷Kimchi🏠☕️|\[4\]\[6\]Taipei🇹🇼Pineapple💼🗺️|\[4\]London🇬🇧Chips🏠🍵|\[4\]Frankfurt🇩🇪Sausage💼🗺️)$
+  empty-fallback: REJECT
+- name: 其他次选
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 30
+  lazy: false
+  expected-status: 204
+  max-failed-times: 2
+  hidden: true
+  use:
+  - airport
+  filter: ^(\[4\]\[6\]Singapore🇸🇬Coconut|\[4\]\[6\]Frankfurt🇩🇪Haddekuche🏠💼)$
+  empty-fallback: REJECT
+- name: 带警告备用
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 30
+  lazy: false
+  expected-status: 204
+  max-failed-times: 2
+  hidden: true
+  use:
+  - airport
+  filter: ^(\[4\]\[U\]Singapore🇸🇬Anemone⚠️🧭|\[4\]Los Angeles🇺🇸Smore⚠️🍵|\[4\]\[6\]\[M\]Tokyo🇯🇵Furze⚠️🧭💼🧭|\[4\]\[U\]San Jose🇺🇸Cilantro⚠️🍵|\[4\]Singapore🇸🇬Salmon⚠️🍵|\[4\]\[6\]Singapore🇸🇬Kiwifruit⚠️🗺️|\[4\]\[6\]Tokyo🇯🇵Camellia⚠️🧭⚠️🍵|\[4\]\[6\]\[M\]Hong Kong🇭🇰Amsonia💼🧭⚠️🍵)$
+  empty-fallback: REJECT
+- name: 香港兜底
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 30
+  lazy: false
+  expected-status: 204
+  max-failed-times: 2
+  hidden: true
+  use:
+  - airport
+  filter: ^(\[4\]Hong Kong🇭🇰Nectarine🏠🍵|\[4\]\[6\]Hong Kong🇭🇰Carambola🏠|\[4\]\[6\]Hong Kong🇭🇰Soybean⚠️🧭💼☕|\[4\]Hong Kong🇭🇰Blueberry⚠️🍵|\[4\]Hong Kong🇭🇰Verbena⚠️🍵)$
+  empty-fallback: REJECT
+- name: 智能优先
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 30
+  lazy: false
+  expected-status: 204
+  max-failed-times: 2
+  proxies:
+  - 日本优选
+  - 日本次选
+  - 美国优选
+  - 美国次选
+  - 其他优选
+  - 其他次选
+  - 带警告备用
+  - 香港兜底
+  - 全节点兜底
+- name: 全节点兜底
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 30
+  lazy: false
+  expected-status: 204
+  max-failed-times: 2
+  hidden: true
+  use:
+  - airport
+  filter: ^.+$
+  empty-fallback: REJECT
+- name: 规则更新
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 30
+  lazy: false
+  expected-status: 204
+  max-failed-times: 2
+  hidden: true
+  use:
+  - airport
+  filter: ^.+$
+  empty-fallback: REJECT
 rule-providers:
-  muse-japan: {type: http, behavior: classical, proxy: 规则更新, url: "https://raw.githubusercontent.com/RovaLab/clash-ai-rules/main/muse-japan.yaml", path: ./rules/muse-japan.yaml, interval: 86400}
-  my-ai: {type: http, behavior: classical, proxy: 规则更新, url: "https://raw.githubusercontent.com/RovaLab/clash-ai-rules/main/my-ai.yaml", path: ./rules/my-ai.yaml, interval: 86400}
+  muse-japan:
+    type: http
+    behavior: classical
+    proxy: 规则更新
+    url: https://raw.githubusercontent.com/RovaLab/clash-ai-rules/main/muse-japan.yaml
+    path: ./rules/muse-japan.yaml
+    interval: 86400
+  my-ai:
+    type: http
+    behavior: classical
+    proxy: 规则更新
+    url: https://raw.githubusercontent.com/RovaLab/clash-ai-rules/main/my-ai.yaml
+    path: ./rules/my-ai.yaml
+    interval: 86400
 rules:
-  # WeChat direct (2026-12-26: sticker/media upload fell through GEOIP CN to MATCH and failed under TUN)
-  - PROCESS-NAME,WeChat,DIRECT
-  - PROCESS-NAME,WeChat.exe,DIRECT
-  - PROCESS-NAME,Weixin.exe,DIRECT
-  - PROCESS-NAME,WeChatAppEx,DIRECT
-  - PROCESS-NAME,WeChatAppEx.exe,DIRECT
-  - DOMAIN-SUFFIX,weixin.qq.com,DIRECT
-  - DOMAIN-SUFFIX,wx.qq.com,DIRECT
-  - DOMAIN-SUFFIX,qpic.cn,DIRECT
-  - DOMAIN-SUFFIX,qlogo.cn,DIRECT
-  - DOMAIN-SUFFIX,servicewechat.com,DIRECT
-  - DOMAIN-SUFFIX,wechat.com,DIRECT
-  - RULE-SET,muse-japan,日本自动
-  - RULE-SET,my-ai,日本自动
-  # WebRTC/STUN anti-leak (2026-12-27): STUN discovery must not fall into
-  # GEOIP CN DIRECT, or browsers learn the real home IP. WeChat process
-  # rules above stay DIRECT, so desktop WeChat calls are unaffected.
-  - DST-PORT,3478-3479,国外流量
-  - DST-PORT,5349-5350,国外流量
-  - DST-PORT,19302-19309,国外流量
-  - GEOIP,CN,DIRECT
-  - MATCH,国外流量
+- PROCESS-NAME,WeChat,DIRECT
+- PROCESS-NAME,WeChat.exe,DIRECT
+- PROCESS-NAME,Weixin.exe,DIRECT
+- PROCESS-NAME,WeChatAppEx,DIRECT
+- PROCESS-NAME,WeChatAppEx.exe,DIRECT
+- DOMAIN-SUFFIX,weixin.qq.com,DIRECT
+- DOMAIN-SUFFIX,wx.qq.com,DIRECT
+- DOMAIN-SUFFIX,qpic.cn,DIRECT
+- DOMAIN-SUFFIX,qlogo.cn,DIRECT
+- DOMAIN-SUFFIX,servicewechat.com,DIRECT
+- DOMAIN-SUFFIX,wechat.com,DIRECT
+- RULE-SET,muse-japan,国外流量
+- RULE-SET,my-ai,国外流量
+- DST-PORT,3478-3479,国外流量
+- DST-PORT,5349-5350,国外流量
+- DST-PORT,19302-19309,国外流量
+- GEOIP,CN,DIRECT
+- MATCH,国外流量
