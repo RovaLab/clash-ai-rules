@@ -27,179 +27,79 @@ dns:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
   nameserver:
-  - https://cloudflare-dns.com/dns-query#国外流量
-  - https://dns.google/dns-query#国外流量
+  - https://cloudflare-dns.com/dns-query#国外线路
+  - https://dns.google/dns-query#国外线路
 proxy-providers:
   airport:
     type: http
     url: __SUB_URL__
-    interval: 3600
-    proxy: 规则更新
+    interval: 43200
+    proxy: 国外线路
     path: ./providers/airport.yaml
     health-check:
       enable: true
-      interval: 600
+      interval: 3600
       url: https://www.gstatic.com/generate_204
 proxy-groups:
-- name: 国外流量
+- name: 国外线路
   type: select
   proxies:
-  - 智能优先
+  - 日本优先
   - DIRECT
   use:
   - airport
-- name: 日本优选
-  type: url-test
-  url: https://www.gstatic.com/generate_204
-  interval: 30
-  lazy: false
-  expected-status: 204
-  max-failed-times: 2
-  hidden: true
-  tolerance: 250
-  use:
-  - airport
-  filter: ^(\[4\]Tokyo🇯🇵Cabbage|\[4\]\[6\]Tokyo🇯🇵Orange)$
-  empty-fallback: REJECT
-- name: 日本次选
+- name: 日本优先
   type: fallback
-  url: https://www.gstatic.com/generate_204
-  interval: 30
-  lazy: false
-  expected-status: 204
-  max-failed-times: 2
-  hidden: true
-  use:
-  - airport
-  filter: ^(\[4\]\[6\]Tokyo🇯🇵Lychee|\[4\]\[6\]\[U\]Tokyo🇯🇵Shrine🗺️)$
-  empty-fallback: REJECT
-- name: 美国优选
-  type: url-test
-  url: https://www.gstatic.com/generate_204
-  interval: 30
-  lazy: false
-  expected-status: 204
-  max-failed-times: 2
-  hidden: true
-  tolerance: 250
-  use:
-  - airport
-  filter: ^(\[4\]Los Angeles🇺🇸Tamarind🏠🗺️|\[6\]Los Angeles🇺🇸Redwood🏠🍵|\[4\]Los Angeles🇺🇸Tangelo🏠🍵|\[4\]Los Angeles🇺🇸Rabbit🏠🍵)$
-  empty-fallback: REJECT
-- name: 美国次选
-  type: fallback
-  url: https://www.gstatic.com/generate_204
-  interval: 30
-  lazy: false
-  expected-status: 204
-  max-failed-times: 2
-  hidden: true
-  use:
-  - airport
-  filter: ^(\[4\]\[6\]Los Angeles🇺🇸Desert)$
-  empty-fallback: REJECT
-- name: 其他优选
-  type: url-test
-  url: https://www.gstatic.com/generate_204
-  interval: 30
-  lazy: false
-  expected-status: 204
-  max-failed-times: 2
-  hidden: true
-  tolerance: 250
-  use:
-  - airport
-  filter: ^(\[4\]\[U\]Seoul🇰🇷Kimchi🏠☕️|\[4\]\[6\]Taipei🇹🇼Pineapple💼🗺️|\[4\]London🇬🇧Chips🏠🍵|\[4\]Frankfurt🇩🇪Sausage💼🗺️)$
-  empty-fallback: REJECT
-- name: 其他次选
-  type: fallback
-  url: https://www.gstatic.com/generate_204
-  interval: 30
-  lazy: false
-  expected-status: 204
-  max-failed-times: 2
-  hidden: true
-  use:
-  - airport
-  filter: ^(\[4\]\[6\]Singapore🇸🇬Coconut|\[4\]\[6\]Frankfurt🇩🇪Haddekuche🏠💼)$
-  empty-fallback: REJECT
-- name: 带警告备用
-  type: fallback
-  url: https://www.gstatic.com/generate_204
-  interval: 30
-  lazy: false
-  expected-status: 204
-  max-failed-times: 2
-  hidden: true
-  use:
-  - airport
-  filter: ^(\[4\]\[U\]Singapore🇸🇬Anemone⚠️🧭|\[4\]Los Angeles🇺🇸Smore⚠️🍵|\[4\]\[6\]\[M\]Tokyo🇯🇵Furze⚠️🧭💼🧭|\[4\]\[U\]San Jose🇺🇸Cilantro⚠️🍵|\[4\]Singapore🇸🇬Salmon⚠️🍵|\[4\]\[6\]Singapore🇸🇬Kiwifruit⚠️🗺️|\[4\]\[6\]Tokyo🇯🇵Camellia⚠️🧭⚠️🍵|\[4\]\[6\]\[M\]Hong Kong🇭🇰Amsonia💼🧭⚠️🍵)$
-  empty-fallback: REJECT
-- name: 香港兜底
-  type: fallback
-  url: https://www.gstatic.com/generate_204
-  interval: 30
-  lazy: false
-  expected-status: 204
-  max-failed-times: 2
-  hidden: true
-  use:
-  - airport
-  filter: ^(\[4\]Hong Kong🇭🇰Nectarine🏠🍵|\[4\]\[6\]Hong Kong🇭🇰Carambola🏠|\[4\]\[6\]Hong Kong🇭🇰Soybean⚠️🧭💼☕|\[4\]Hong Kong🇭🇰Blueberry⚠️🍵|\[4\]Hong Kong🇭🇰Verbena⚠️🍵)$
-  empty-fallback: REJECT
-- name: 智能优先
-  type: fallback
-  url: https://www.gstatic.com/generate_204
-  interval: 30
-  lazy: false
-  expected-status: 204
-  max-failed-times: 2
   proxies:
   - 日本优选
-  - 日本次选
   - 美国优选
-  - 美国次选
-  - 其他优选
-  - 其他次选
-  - 带警告备用
-  - 香港兜底
-  - 全节点兜底
-- name: 全节点兜底
-  type: fallback
-  url: https://www.gstatic.com/generate_204
-  interval: 30
-  lazy: false
-  expected-status: 204
-  max-failed-times: 2
   hidden: true
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  interval: 120
+  timeout: 4500
+  lazy: false
+  max-failed-times: 2
+- name: 日本优选
+  type: url-test
   use:
   - airport
-  filter: ^.+$
-  empty-fallback: REJECT
-- name: 规则更新
-  type: fallback
-  url: https://www.gstatic.com/generate_204
-  interval: 30
-  lazy: false
-  expected-status: 204
-  max-failed-times: 2
   hidden: true
+  filter: ^(?:\[4\]|\[6\])+Tokyo🇯🇵(?:Cabbage|Orange)$
+  empty-fallback: REJECT
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  interval: 120
+  timeout: 4500
+  lazy: false
+  max-failed-times: 2
+  tolerance: 250
+- name: 美国优选
+  type: url-test
   use:
   - airport
-  filter: ^.+$
+  hidden: true
+  filter: ^(?:\[4\]|\[6\])+Los Angeles🇺🇸(?:Tangelo|Redwood)🏠🍵$
   empty-fallback: REJECT
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  interval: 120
+  timeout: 4500
+  lazy: false
+  max-failed-times: 2
+  tolerance: 150
 rule-providers:
   muse-japan:
     type: http
     behavior: classical
-    proxy: 规则更新
+    proxy: 国外线路
     url: https://raw.githubusercontent.com/RovaLab/clash-ai-rules/main/muse-japan.yaml
     path: ./rules/muse-japan.yaml
     interval: 86400
   my-ai:
     type: http
     behavior: classical
-    proxy: 规则更新
+    proxy: 国外线路
     url: https://raw.githubusercontent.com/RovaLab/clash-ai-rules/main/my-ai.yaml
     path: ./rules/my-ai.yaml
     interval: 86400
@@ -215,10 +115,10 @@ rules:
 - DOMAIN-SUFFIX,qlogo.cn,DIRECT
 - DOMAIN-SUFFIX,servicewechat.com,DIRECT
 - DOMAIN-SUFFIX,wechat.com,DIRECT
-- RULE-SET,muse-japan,国外流量
-- RULE-SET,my-ai,国外流量
-- DST-PORT,3478-3479,国外流量
-- DST-PORT,5349-5350,国外流量
-- DST-PORT,19302-19309,国外流量
+- RULE-SET,muse-japan,国外线路
+- RULE-SET,my-ai,国外线路
+- DST-PORT,3478-3479,国外线路
+- DST-PORT,5349-5350,国外线路
+- DST-PORT,19302-19309,国外线路
 - GEOIP,CN,DIRECT
-- MATCH,国外流量
+- MATCH,国外线路
