@@ -36,10 +36,13 @@ proxy-providers:
     interval: 43200
     proxy: DIRECT
     path: ./providers/airport.yaml
+    # The group registers its filtered test after the provider loads.
     health-check:
       enable: true
-      interval: 3600
-      url: https://www.gstatic.com/generate_204
+      interval: 120
+      lazy: false
+      timeout: 4500
+      url: ""
 proxy-groups:
 - name: 国外线路
   type: select
@@ -50,27 +53,9 @@ proxy-groups:
   - airport
 - name: 日本优先
   type: fallback
-  proxies:
-  # Probe each candidate directly too, even when the hourly regional choice is stale.
-  - 日本优选
-  - 日本候选一
-  - 日本候选二
-  - 美国优选
-  - 美国候选一
-  - 美国候选二
+  use: [airport]
   hidden: true
-  url: https://www.gstatic.com/generate_204
-  expected-status: 204
-  interval: 120
-  timeout: 4500
-  lazy: false
-  max-failed-times: 2
-- name: 日本优选
-  type: url-test
-  use:
-  - airport
-  hidden: true
-  filter: ^(?:\[4\]|\[6\])+Tokyo🇯🇵(?:Cabbage|Orange)$
+  filter: ^(?:\[4\]|\[6\])+Tokyo🇯🇵Orange$`^(?:\[4\]|\[6\])+Tokyo🇯🇵Cabbage$`^(?:\[4\]|\[6\])+Los Angeles🇺🇸Tangelo🏠🍵$`^(?:\[4\]|\[6\])+Los Angeles🇺🇸Redwood🏠🍵$
   empty-fallback: REJECT
   url: https://www.gstatic.com/generate_204
   expected-status: 204
@@ -78,54 +63,13 @@ proxy-groups:
   timeout: 4500
   lazy: false
   max-failed-times: 2
-  tolerance: 250
-- name: 美国优选
-  type: url-test
-  use:
-  - airport
-  hidden: true
-  filter: ^(?:\[4\]|\[6\])+Los Angeles🇺🇸(?:Tangelo|Redwood)🏠🍵$
-  empty-fallback: REJECT
-  url: https://www.gstatic.com/generate_204
-  expected-status: 204
-  interval: 120
-  timeout: 4500
-  lazy: false
-  max-failed-times: 2
-  tolerance: 150
-- name: 日本候选一
-  type: select
-  use: [airport]
-  hidden: true
-  filter: ^(?:\[4\]|\[6\])+Tokyo🇯🇵Cabbage$
-  empty-fallback: REJECT
-- name: 日本候选二
-  type: select
-  use: [airport]
-  hidden: true
-  filter: ^(?:\[4\]|\[6\])+Tokyo🇯🇵Orange$
-  empty-fallback: REJECT
-- name: 美国候选一
-  type: select
-  use: [airport]
-  hidden: true
-  filter: ^(?:\[4\]|\[6\])+Los Angeles🇺🇸Tangelo🏠🍵$
-  empty-fallback: REJECT
-- name: 美国候选二
-  type: select
-  use: [airport]
-  hidden: true
-  filter: ^(?:\[4\]|\[6\])+Los Angeles🇺🇸Redwood🏠🍵$
-  empty-fallback: REJECT
-# For rule downloads only. Reuse the hourly health check and allow other nodes last.
+# Use the core's default test URL without registering a second all-node probe.
 - name: 规则更新
   type: fallback
   use: [airport]
   hidden: true
   filter: ^(?:\[4\]|\[6\])+Tokyo🇯🇵(?:Cabbage|Orange)$`^(?:\[4\]|\[6\])+Los Angeles🇺🇸(?:Tangelo|Redwood)🏠🍵$`^.+$
   empty-fallback: DIRECT
-  url: https://www.gstatic.com/generate_204
-  interval: 3600
 rule-providers:
   muse-japan:
     type: http
