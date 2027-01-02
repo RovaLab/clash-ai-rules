@@ -42,37 +42,40 @@ def rule_list(name):
     return header + "\n".join(payload) + "\n"
 
 
-def check_clash_groups(profile, fallback, regions):
-    # Mihomo probes these selectors independently of the provider's hourly test.
-    # Shadowrocket tests the regional filters itself and needs no extra groups.
-    by_name = {g["name"]: g for g in profile["proxy-groups"]}
-    check([g["name"] for g in regions] == ["日本优选", "美国优选"], "Unexpected regions")
-    targets = []
-    for region in regions:
-        targets.append(region["name"])
-        pair = re.fullmatch(r"(.+)\(\?:([\w-]+)\|([\w-]+)\)([^()]*)", region["filter"])
-        check(pair and pair[2] != pair[3] and region["empty-fallback"] == "REJECT",
-              "Expected two distinct candidates per region")
-        for index, node in zip("一二", (pair[2], pair[3])):
-            name = region["name"][:-2] + "候选" + index
-            targets.append(name)
-            check(by_name.get(name) == {
-                "name": name, "type": "select", "use": ["airport"], "hidden": True,
-                "filter": pair[1] + node + pair[4], "empty-fallback": "REJECT",
-            }, f"Missing or inconsistent candidate: {name}")
-    check(fallback["type"] == "fallback" and fallback["proxies"] == targets
-          and fallback["lazy"] is False and "use" not in fallback, "Invalid probe order")
-
+def regional_groups(profile, fallback):
+    # Shadowrocket keeps regional latency selection even when Clash tests nodes directly.
+    groups = profile["proxy-groups"]
+    updates = groups[-1]
+    check(updates["name"] == "规则更新" and updates["type"] == "fallback"
+          and updates["use"] == ["airport"] and updates["empty-fallback"] == "DIRECT"
+          and all(profile["rule-providers"][key]["proxy"] == "规则更新" for key in SETS),
+          "Invalid rule update path")
+    japan, usa, remaining = updates["filter"].split("`")
+    check(remaining == "^.+$" and fallback["type"] == "fallback" and fallback["lazy"] is False,
+          "Invalid fallback policy")
     airport = profile["proxy-providers"]["airport"]
     health = airport["health-check"]
-    check(airport["proxy"] == "DIRECT" and health["enable"] is True
-          and health["url"] == fallback["url"], "Invalid subscription or health check")
-    check(len(by_name) == len(targets) + 3 and by_name.get("规则更新") == {
-        "name": "规则更新", "type": "fallback", "use": ["airport"], "hidden": True,
-        "filter": "`".join(g["filter"] for g in regions) + "`^.+$",
-        "empty-fallback": "DIRECT", "url": health["url"], "interval": health["interval"],
-    } and all(profile["rule-providers"][key]["proxy"] == "规则更新" for key in SETS),
-          "Invalid rule update path")
+    check(airport["proxy"] == "DIRECT" and health["enable"] is True, "Invalid subscription")
+    if "proxies" in fallback:
+        # Older profiles expose the two regional groups directly.
+        regions = groups[2:4]
+        check([g["filter"] for g in regions] == [japan, usa], "Unexpected regions")
+        return regions
+
+    check(len(groups) == 3 and fallback["use"] == ["airport"]
+          and fallback["empty-fallback"] == "REJECT" and not health["url"]
+          and health["lazy"] is False and health["interval"] == fallback["interval"]
+          and health["timeout"] == fallback["timeout"], "Invalid provider probe settings")
+    candidates = fallback["filter"].split("`")
+    check(len(candidates) == 4, "Expected four node filters")
+    regions = []
+    for offset, name, pattern, tolerance in ((0, "日本优选", japan, 250), (2, "美国优选", usa, 150)):
+        pair = re.fullmatch(r"(.+)\(\?:([\w-]+)\|([\w-]+)\)([^()]*)", pattern)
+        check(pair and pair[2] != pair[3] and set(candidates[offset:offset + 2]) ==
+              {pair[1] + node + pair[4] for node in (pair[2], pair[3])}, "Invalid regional candidates")
+        regions.append({**fallback, "name": name, "type": "url-test",
+                        "filter": pattern, "tolerance": tolerance})
+    return regions
 
 
 def group_lines(profile):
@@ -83,8 +86,7 @@ def group_lines(profile):
     check(all(re.fullmatch(r"[\w -]+", n) for n in names), "Invalid group name")
     check(selector["type"] == "select" and selector["use"] == ["airport"]
           and selector["proxies"] == [fallback["name"], "DIRECT"], "Unexpected selector")
-    regions = groups[2:4]
-    check_clash_groups(profile, fallback, regions)
+    regions = regional_groups(profile, fallback)
 
     # A separate manual group keeps the automatic choice at index zero.
     lines = [f"{names[0]} = select,{names[1]},{MANUAL},DIRECT,select=0"]
